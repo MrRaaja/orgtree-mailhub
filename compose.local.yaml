@@ -1,0 +1,6 @@
+# Local additions (fork): the Agent map files written by ~/.local/bin/agent-mapd.
+# Start with: docker compose -f compose.yaml -f compose.local.yaml up -d
+services:
+  mailhub:
+    volumes:
+      - /home/itamar/.orgtree/agent-map:/agent-map:ro

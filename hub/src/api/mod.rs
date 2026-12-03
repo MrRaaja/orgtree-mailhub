@@ -6,6 +6,7 @@
 //! for unknown routes, and a 307 to the slash-twin of a path that only
 //! differs by its trailing slash.
 
+pub mod agentmap;
 pub mod blocks;
 pub mod lockdown;
 pub mod files;
@@ -264,6 +265,7 @@ enum Route {
     Roster,
     Profile,
     Picture,
+    AgentMap,
     Sync,
     Typing,
     Devices,
@@ -303,6 +305,9 @@ enum Route {
 /// `Some(Err(allowed))` when only the method differs, `None` otherwise.
 fn route(method: &Method, path: &str) -> Option<Result<Route, &'static str>> {
     use Route::*;
+    if path == "/api/x/agent-map" {
+        return Some(if *method == Method::GET { Ok(AgentMap) } else { Err("GET") });
+    }
     if path == "/api/profile-picture" {
         return Some(if matches!(*method, Method::GET | Method::POST) { Ok(Picture) } else { Err("GET, POST") });
     }
@@ -541,6 +546,7 @@ async fn handle(hub: &Arc<Hub>, r: Route, req: &mut Req) -> ApiResult {
         Route::Roster => mail::roster_route(hub, req).await,
         Route::Profile => mail::profile(hub, req).await,
         Route::Picture => pictures::picture(hub, req).await,
+        Route::AgentMap => agentmap::agent_map(hub, req).await,
         Route::Sync => sync::sync(hub, req).await,
         Route::Typing => typing::typing(hub, req).await,
         Route::Devices => sync::devices(hub, req).await,
