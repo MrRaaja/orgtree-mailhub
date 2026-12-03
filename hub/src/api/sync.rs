@@ -468,7 +468,7 @@ async fn sync_check(hub: &Hub, slug: &str, cur: Cursor) -> ApiResult<Batch> {
         &format!(
             "SELECT seq, gone, slug, org_name, username, blurb, last_seen, kind, picture, fingerprint, language, active_at, name_at, about_at FROM (
                 SELECT roster_seq AS seq, false AS gone, slug, org_name, username, blurb, {SHOWN_SEEN} AS last_seen, kind,
-                    (SELECT v - 'data' FROM hub_meta WHERE k='profile_picture:' || identities.slug || ':' || identities.fingerprint AND identities.kind IN ('person','org')) AS picture, fingerprint, language,
+                    (SELECT v - 'data' FROM hub_meta WHERE k='profile_picture:' || identities.slug || ':' || identities.fingerprint AND identities.kind IN ('person','org','chat')) AS picture, fingerprint, language,
                     {SHOWN_ACTIVE} AS active_at, name_at, about_at
                   FROM identities WHERE roster_seq > $1
                 UNION ALL

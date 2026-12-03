@@ -165,7 +165,7 @@ macro_rules! shown_active {
 pub const SHOWN_ACTIVE: &str = shown_active!();
 
 const ROSTER_COLS: &str = concat!("slug, org_name, username, blurb, ", shown_seen!(), ", kind,
-    (SELECT v - 'data' FROM hub_meta WHERE k = 'profile_picture:' || identities.slug || ':' || identities.fingerprint AND identities.kind IN ('person','org')), fingerprint, language, ",
+    (SELECT v - 'data' FROM hub_meta WHERE k = 'profile_picture:' || identities.slug || ':' || identities.fingerprint AND identities.kind IN ('person','org','chat')), fingerprint, language, ",
     shown_active!(), ", name_at, about_at");
 
 /// One roster row as v1 sent it (presence from this process).

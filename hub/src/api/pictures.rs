@@ -76,7 +76,7 @@ pub async fn picture(hub: &Arc<Hub>, req: &mut Req) -> ApiResult {
     if req.method == Method::GET {
         let slug = req.query("slug").unwrap_or("");
         let row = db::query_opt(&c,
-            "SELECT p.v, i.fingerprint FROM identities i LEFT JOIN hub_meta p ON p.k = 'profile_picture:' || i.slug || ':' || i.fingerprint WHERE i.slug=$1 AND i.kind IN ('person','org')",
+            "SELECT p.v, i.fingerprint FROM identities i LEFT JOIN hub_meta p ON p.k = 'profile_picture:' || i.slug || ':' || i.fingerprint WHERE i.slug=$1 AND i.kind IN ('person','org','chat')",
             &[&slug]).await?;
         let Some(row) = row else { return refuse(StatusCode::NOT_FOUND, "profile picture identity not found"); };
         return ok(json!({"picture":row.get::<_,Option<Value>>(0),"picture_owner":owner_token(slug,&row.get::<_,String>(1))}));
@@ -94,7 +94,7 @@ pub async fn picture(hub: &Arc<Hub>, req: &mut Req) -> ApiResult {
     }
     let row = db::query_opt(&tx, "SELECT kind, fingerprint FROM identities WHERE slug=$1", &[&slug]).await?;
     let Some(row) = row else { return refuse(StatusCode::UNAUTHORIZED, "no valid org credentials"); };
-    if !matches!(row.get::<_,String>(0).as_str(), "person" | "org") {
+    if !matches!(row.get::<_,String>(0).as_str(), "person" | "org" | "chat") {
         return refuse(StatusCode::FORBIDDEN, "direct sessions do not support profile pictures");
     }
     let key = format!("{PREFIX}{slug}:{}", row.get::<_,String>(1));
